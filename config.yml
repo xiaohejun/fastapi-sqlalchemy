@@ -1,0 +1,5 @@
+db:
+  url: sqlite+aiosqlite:///webapp.db
+  echo: true
+redis:
+  host: ${REDIS_HOST}

@@ -1,0 +1,22 @@
+services:
+
+  webapp:
+    build: ./
+    image: webapp
+    env_file:
+      - .env
+    ports:
+      - "8001:8000"
+    volumes:
+      - "./:/code"
+    depends_on:
+      - redis
+
+  redis:
+    image: "redis:alpine"
+    # command: ["redis-server", "--appendonly", "yes"]
+    command: redis-server
+    ports:
+      - "6379:6379"
+    environment:
+      - REDIS_PASSWORD=${REDIS_PASSWORD}

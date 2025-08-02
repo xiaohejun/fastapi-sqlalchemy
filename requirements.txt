@@ -1,0 +1,16 @@
+dependency-injector
+fastapi[standard]
+uvicorn
+pyyaml
+sqlalchemy
+requests
+sqlmodel
+pydantic-settings
+aiosqlite
+greenlet
+redis
+
+pytest-cov
+pytest
+pytest-asyncio
+asgi-lifespan
