@@ -9,8 +9,14 @@ pydantic-settings
 aiosqlite
 greenlet
 redis
+celery
+pika
+flower
 
 pytest-cov
 pytest
 pytest-asyncio
 asgi-lifespan
+testcontainers
+
+palitra

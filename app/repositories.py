@@ -4,11 +4,11 @@
 from sqlmodel.ext.asyncio.session import AsyncSession
 from sqlmodel import select
 
-from app import logger
+from app import logger_provider
 from app.models import User
-from app.logger import LoggerProvider
+from app.logger_provider import LoggerProvider
 
-logger = LoggerProvider.get_logger(__name__)
+logger_provider = LoggerProvider.get_logger(__name__)
 
 
 class NotFoundError(Exception):
@@ -27,7 +27,7 @@ class UserNotFoundError(NotFoundError):
 class UserRepository:
     def __init__(self, session: AsyncSession) -> None:
         self.session = session
-        logger.info(f"UserRepository initialized with session id: {id(self.session)}, type: {type(self.session)}")
+        logger_provider.info(f"UserRepository initialized with session id: {id(self.session)}, type: {type(self.session)}")
         assert isinstance(self.session, AsyncSession), f"session must be an instance of sqlalchemy.orm.AsyncSession, but got {type(self.session)}"
 
     async def get_all(self) -> list[User]:

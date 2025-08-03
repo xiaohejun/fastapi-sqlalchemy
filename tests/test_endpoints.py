@@ -1,5 +1,5 @@
-import logging
-logger = logging.getLogger(__name__)
+from app.logger_provider import LoggerProvider
+logger = LoggerProvider.get_logger(__name__)
 
 async def test_create_user(async_client):
     response = await async_client.post("/users/add")

@@ -60,7 +60,9 @@ async def add(
 #     else:
 #         return Response(status_code=status.HTTP_204_NO_CONTENT)
 
+from app.worker.app import process_async
 
 @router.get("/status")
 async def get_status():
-    return {"status": "OK"}
+    task = process_async.delay("hello")
+    return {"status": "OK", "task_id": task.id}

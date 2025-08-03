@@ -1,5 +1,8 @@
 db:
-  url: sqlite+aiosqlite:///webapp.db
-  echo: true
+  url: ${DB_URL}
+  echo: false
+celery:
+  broker_url: ${CELERY_BROKER_URL}
+  result_backend: ${CELERY_RESULT_BACKEND}
 redis:
   host: ${REDIS_HOST}

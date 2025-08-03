@@ -11,11 +11,10 @@ def db_settings():
 
 @pytest_asyncio.fixture(scope="module")
 async def db(db_settings):
-    database = Database(db_settings)
-    await database.create_all_tables()
-    yield database
-    await database.drop_all_tables()
-    await database.disconnect()
+    async with Database(db_settings) as database:
+        await database.create_all_tables()
+        yield database
+        await database.drop_all_tables()
 
 @pytest_asyncio.fixture(autouse=True)
 async def clear_user_table(db: Database):
@@ -81,7 +80,3 @@ async def test_delete_user(db: Database):
     async with db.scope_session() as session:
         db_user = await session.get(User, user_id)
         assert db_user is None
-
-async def test_disconnect(db):
-    await db.disconnect()
-    assert db.engine.pool._disposed

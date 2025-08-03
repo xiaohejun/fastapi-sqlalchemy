@@ -1,16 +1,50 @@
 services:
 
   webapp:
-    build: ./
-    image: webapp
+    build: .
+    command: ["python", "-m", "app.api.app"]
     env_file:
       - .env
     ports:
       - "8001:8000"
     volumes:
       - "./:/code"
+    restart: always
     depends_on:
-      - redis
+      worker:
+        condition: service_healthy
+
+ 
+  worker:
+    build: .
+    # command: celery -A app.worker.app worker --loglevel=info
+    # command: celery -A worker.celery worker --loglevel=info --logfile=logs/celery.log
+    command: ["python", "-m", "app.worker.app"]
+    env_file: # TODO: 后续优化，只加载必要的环境变量
+      - .env
+    volumes:
+      - .:/code
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A app.worker.app inspect ping | grep -q 'OK'"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  rabbitmq:
+    image: rabbitmq:4.1.2-management-alpine
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "check_running"]
+      interval: 5s
+      retries: 5
+    logging:
+      driver: "none"
+    # volumes:
+      # - rabbitmq_data:/var/lib/rabbitmq
 
   redis:
     image: "redis:alpine"
@@ -18,5 +52,21 @@ services:
     command: redis-server
     ports:
       - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "redis_pass", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+ 
+
+  flower:
+    build: .
+    command: celery --broker=${CELERY_BROKER_URL} flower --port=${FLOWER_PORT}
+    ports:
+      - ${FLOWER_HOST_PORT}:${FLOWER_PORT}
     environment:
-      - REDIS_PASSWORD=${REDIS_PASSWORD}
+      - CELERY_BROKER_URL=${CELERY_BROKER_URL}
+      - CELERY_RESULT_BACKEND=${CELERY_RESULT_BACKEND}
+    depends_on:
+      worker:
+        condition: service_healthy

@@ -5,7 +5,7 @@ from typing import Iterator
 
 from app.repositories import UserRepository
 from app.models import User
-from app.logger import LoggerProvider
+from app.logger_provider import LoggerProvider
 logger = LoggerProvider.get_logger(__name__)
 from redis.asyncio import Redis
 

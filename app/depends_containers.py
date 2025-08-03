@@ -13,7 +13,7 @@ from app.services import RedisService, UserService
 from app.settings import DatabaseSettings, RedisSettings, ProjectSettings
 from sqlmodel.ext.asyncio.session import AsyncSession
 from app.redis_pool import init_redis_pool
-from app.logger import LoggerProvider
+from app.logger_provider import LoggerProvider
 import redis
 logger = LoggerProvider.get_logger(__name__)
 
@@ -62,7 +62,7 @@ class DependsContainerHelper:
         return await self.container.redis_pool()
 
     @asynccontextmanager
-    async def get_service_instance(self, service_cls: Type[ServiceT]) -> AsyncIterator[ServiceT]:
+    async def get_service(self, service_cls: Type[ServiceT]) -> AsyncIterator[ServiceT]:
         """
         工厂方法获取服务实例。
         :param service_cls: 服务类
@@ -81,24 +81,24 @@ class DependsContainerHelper:
 
 
 async def test_01(container: DependsContainer) -> None:
-    async with DependsContainerHelper(container).get_service_instance(UserService) as user_service:
+    async with DependsContainerHelper(container).get_service(UserService) as user_service:
         logger.info(f"test_01 called, user_service id: {id(user_service)}, user_repository id: {id(user_service._repository)}, session id: {id(user_service._repository.session)}")
         await user_service.create_user()
     
 async def test_02(container: DependsContainer) -> None:
-    async with DependsContainerHelper(container).get_service_instance(UserService) as user_service:
+    async with DependsContainerHelper(container).get_service(UserService) as user_service:
         logger.info(f"test_02 called, user_service id: {id(user_service)}, user_repository id: {id(user_service._repository)}, session id: {id(user_service._repository.session)}")
         users = await user_service.get_users()
         logger.info(f"Users: {users}")
 
 async def test_03(container: DependsContainer) -> None:
-    async with DependsContainerHelper(container).get_service_instance(RedisService) as redis_service:
+    async with DependsContainerHelper(container).get_service(RedisService) as redis_service:
         await redis_service.test()
 
 
 async def main():
     import os
-    os.environ["REDIS_HOST"] = "127.0.0.1"
+    logger.info(f"{os.getenv("REDIS_HOST")}")
     container = DependsContainer()
     logger.error(f"hj_dbg 0 container id: {id(container)}")
     logger.error(f"hj_dbg 1 config: {container.config()}")
@@ -115,5 +115,8 @@ async def main():
     await container.shutdown_resources()
 
 
+
 if __name__ == "__main__":
+    import os
+    os.environ["REDIS_HOST"] = "127.0.0.1"
     asyncio.run(main())

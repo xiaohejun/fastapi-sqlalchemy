@@ -6,7 +6,7 @@ from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker
 from sqlmodel.ext.asyncio.session import AsyncSession
 from app.models import BaseSQLModel, TBaseSQLModel
 from app.settings import DatabaseSettings
-from app.logger import LoggerProvider
+from app.logger_provider import LoggerProvider
 from dataclasses import asdict
 logger = LoggerProvider.get_logger(__name__)
 
@@ -16,8 +16,7 @@ class Database:
         self._settings = settings
 
     async def __aenter__(self) -> "Database":
-        logger.critical(f"__aenter__ Connecting to database: {self._settings.url}")
-        # asdict(self._settings).pop("url")
+        logger.warning(f"__aenter__ Connecting to database: {self._settings.url}")
         self.engine = create_async_engine(self._settings.url, **self._settings.model_dump(exclude=["url"]))
         self.async_session_factory = async_sessionmaker(
             bind=self.engine,
@@ -27,7 +26,7 @@ class Database:
         return self
 
     async def __aexit__(self, exc_type, exc_val, exc_tb) -> None:
-        logger.critical(f"__aexit__ Disconnecting from database: {self._settings.url}")
+        logger.warning(f"__aexit__ Disconnecting from database: {self._settings.url}")
         await self.disconnect()
 
     async def disconnect(self) -> None:
@@ -43,7 +42,7 @@ class Database:
             for table in tables:
                 table_name = table.__tablename__
                 # SQLite 不支持 TRUNCATE，使用 DELETE
-                await session.execute(text(f"DELETE FROM {table_name}"))
+                await session.exec(text(f"DELETE FROM {table_name}"))
 
     @asynccontextmanager
     async def scope_session(self) -> AsyncIterator[AsyncSession]:
